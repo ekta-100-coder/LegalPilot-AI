@@ -55,4 +55,4 @@ The frontend test failure is recorded as baseline evidence; it has not been chan
 
 ## Scope and status at the time of the audit
 
-The audit itself completed Stage 1 only. No legal-source, Gemini, or production database calls were made at that time. Subsequent work added authenticated, paragraph-grounded Judgment Understanding; other modules and live external validation remain pending.
+The audit itself completed Stage 1 only. No legal-source, Gemini, or production database calls were made at that time. Subsequent work added authenticated, paragraph-grounded Judgment Understanding and user-scoped local Legal Evidence Retrieval; other modules and live external validation remain pending.

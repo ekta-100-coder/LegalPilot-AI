@@ -125,6 +125,30 @@ class JudgmentAnalysis(Base):
     updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now(), onupdate=func.now())
 
 
+class ResearchCollection(Base):
+    __tablename__ = "research_collections"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    owner_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True)
+    name: Mapped[str] = mapped_column(String(120), nullable=False)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (UniqueConstraint("owner_id", "name", name="uq_research_collection_owner_name"),)
+
+
+class SavedPassage(Base):
+    __tablename__ = "saved_passages"
+    id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
+    collection_id: Mapped[uuid.UUID] = mapped_column(
+        ForeignKey("research_collections.id", ondelete="CASCADE"),
+        index=True,
+    )
+    paragraph_id: Mapped[uuid.UUID] = mapped_column(ForeignKey("document_paragraphs.id", ondelete="CASCADE"))
+    note: Mapped[str | None] = mapped_column(Text)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), server_default=func.now())
+    __table_args__ = (
+        UniqueConstraint("collection_id", "paragraph_id", name="uq_saved_passage_collection_paragraph"),
+    )
+
+
 class UserActivity(Base):
     __tablename__ = "user_activity"
     id: Mapped[uuid.UUID] = mapped_column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)

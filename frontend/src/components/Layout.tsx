@@ -18,7 +18,7 @@ const researchLinks: { to: string; label: string; icon: IconName }[] = [
 const intelligenceLinks: { to: string; label: string; icon: IconName; available?: boolean }[] = [
   { to: '/judicial-intelligence', label: 'Judicial Intelligence', icon: 'scales' },
   { to: '/judgment-understanding', label: 'Judgment Understanding', icon: 'file', available: true },
-  { to: '/legal-evidence', label: 'Legal Evidence', icon: 'sparkles' },
+  { to: '/legal-evidence', label: 'Legal Evidence', icon: 'sparkles', available: true },
   { to: '/case-comparison', label: 'Case Comparison', icon: 'file' },
 ]
 

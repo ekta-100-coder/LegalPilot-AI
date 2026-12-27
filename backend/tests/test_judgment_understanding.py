@@ -9,6 +9,7 @@ from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from app.config import get_settings
+from app.auth_rate_limit import AuthRateLimiter
 from app.database import Base, get_db
 from app.judgment_understanding import GeminiJudgmentAnalyzer, JudgmentAnalysisError
 from app.main import api_app, app
@@ -56,6 +57,7 @@ def sample_understanding(evidence_paragraph: int = 1) -> JudgmentUnderstanding:
 @pytest.fixture
 async def client(monkeypatch):
     monkeypatch.setattr(get_settings(), "jwt_secret", "test-only-signing-secret")
+    monkeypatch.setattr("app.auth_rate_limit.auth_rate_limiter", AuthRateLimiter())
     engine = create_async_engine(
         "sqlite+aiosqlite://",
         connect_args={"check_same_thread": False},

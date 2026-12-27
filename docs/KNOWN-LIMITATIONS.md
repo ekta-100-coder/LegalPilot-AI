@@ -8,6 +8,7 @@
 - Google sign-in requires a configured Google client ID.
 - The frontend profile page is read-only; backend profile updates exist.
 - Refresh cookies use `SameSite=Lax`; cross-site browser deployments need an explicit CSRF strategy.
-- Judgment Understanding now supports authenticated PDF analysis, source paragraph/page references, persisted results, and backend-controlled Gemini paragraph retrieval. Apply Alembic migrations through `20261219_0003` before using the feature; previously uploaded PDFs need to be uploaded again to create paragraph references.
+- Judgment Understanding now supports authenticated PDF analysis, source paragraph/page references, persisted results, and backend-controlled Gemini paragraph retrieval. Apply Alembic migrations through `20261219_0004` before using the legal-analysis features; previously uploaded PDFs need to be uploaded again to create paragraph references.
+- Legal Evidence Retrieval searches only the current user's uploaded judgments using lexical BM25 ranking, Gemini passage classification, neighboring paragraph context, and saved research collections. It does not search external legal sources or perform semantic embedding retrieval; the BM25 score measures lexical match, not legal validity.
 - Live Gemini analysis has not been validated with configured credentials. Scanned PDFs are not OCR-enabled, and AI findings still require human review against the original document.
-- Judicial intelligence, legal evidence retrieval, case comparison, human passage verification workflows, evaluation datasets, execution monitoring, and research-draft generation are not implemented.
+- Judicial intelligence, case comparison, human passage verification workflows, evaluation datasets, execution monitoring, and research-draft generation are not implemented.

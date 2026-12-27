@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, EmailStr, Field
+from pydantic import BaseModel, EmailStr, Field, field_validator
 
 
 class ErrorResponse(BaseModel):
@@ -116,3 +116,75 @@ class JudgmentAnalysisResponse(BaseModel):
     source_paragraphs: list[DocumentParagraphResponse]
     created_at: datetime
     updated_at: datetime
+
+
+class LegalEvidenceSearchRequest(BaseModel):
+    query: str = Field(min_length=3, max_length=500)
+    top_k: int = Field(default=10, ge=1, le=30)
+    document_ids: list[uuid.UUID] | None = Field(default=None, max_length=20)
+
+
+class LegalEvidenceFindingResponse(BaseModel):
+    document_id: uuid.UUID
+    document_title: str
+    case_title: str | None
+    citation: str | None
+    court: str | None
+    decision_date: str | None
+    paragraph_number: int
+    page_number: int
+    text: str
+    context_before: str | None
+    context_after: str | None
+    bm25_score: float
+    stance: Literal["supporting", "adverse", "neutral"]
+    relevance: Literal["direct", "indirect"]
+    explanation: str
+    confidence: Literal["high", "medium", "low"]
+    source_url: str
+
+
+class LegalEvidenceSearchResponse(BaseModel):
+    query: str
+    scoring_method: Literal["BM25"]
+    results: list[LegalEvidenceFindingResponse]
+
+
+class ResearchCollectionCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+
+    @field_validator("name")
+    @classmethod
+    def normalize_name(cls, value: str) -> str:
+        name = value.strip()
+        if not name:
+            raise ValueError("Collection name cannot be blank")
+        return name
+
+
+class SavePassageRequest(BaseModel):
+    document_id: uuid.UUID
+    paragraph_number: int = Field(ge=1)
+    note: str | None = Field(default=None, max_length=2000)
+
+
+class SavedPassageResponse(BaseModel):
+    id: uuid.UUID
+    document_id: uuid.UUID
+    document_title: str
+    case_title: str | None
+    citation: str | None
+    court: str | None
+    decision_date: str | None
+    paragraph_number: int
+    page_number: int
+    text: str
+    note: str | None
+    created_at: datetime
+
+
+class ResearchCollectionResponse(BaseModel):
+    id: uuid.UUID
+    name: str
+    created_at: datetime
+    passages: list[SavedPassageResponse]

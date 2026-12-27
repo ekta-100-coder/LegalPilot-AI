@@ -6,7 +6,7 @@ from app.config import get_settings
 from app.database import get_db
 from app.models import Document, DocumentParagraph, DocumentProcessingRecord, DocumentStatus, User
 from app.pdf_service import extract_pdf_paragraphs, extract_pdf_text
-from app.schemas import DocumentResponse
+from app.schemas import DocumentParagraphResponse, DocumentResponse
 from app.security import get_current_user
 from app.storage import LocalStorage
 
@@ -97,6 +97,31 @@ async def get_document(
     if document is None:
         raise HTTPException(status_code=404, detail="Document not found")
     return document
+
+
+@router.get(
+    "/{document_id}/paragraphs/{paragraph_number}",
+    response_model=DocumentParagraphResponse,
+)
+async def get_document_paragraph(
+    document_id: UUID,
+    paragraph_number: int,
+    current_user: User = Depends(get_current_user),
+    db: AsyncSession = Depends(get_db),
+):
+    result = await db.execute(
+        select(DocumentParagraph)
+        .join(Document, DocumentParagraph.document_id == Document.id)
+        .where(
+            Document.id == document_id,
+            Document.owner_id == current_user.id,
+            DocumentParagraph.paragraph_number == paragraph_number,
+        )
+    )
+    paragraph = result.scalar_one_or_none()
+    if paragraph is None:
+        raise HTTPException(status_code=404, detail="Source paragraph not found")
+    return paragraph
 
 
 @router.delete("/{document_id}", status_code=status.HTTP_204_NO_CONTENT)

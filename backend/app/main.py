@@ -5,7 +5,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from sqlalchemy.exc import SQLAlchemyError
 from app.config import get_settings
-from app.routes import auth, documents, health, judgments, system, users
+from app.routes import auth, documents, health, judgments, legal_evidence, system, users
 
 settings = get_settings()
 logger = logging.getLogger(__name__)
@@ -49,6 +49,7 @@ api_app.include_router(auth.router, prefix="/api/v1")
 api_app.include_router(users.router, prefix="/api/v1")
 api_app.include_router(documents.router, prefix="/api/v1")
 api_app.include_router(judgments.router, prefix="/api/v1")
+api_app.include_router(legal_evidence.router, prefix="/api/v1")
 
 allowed_origins = list(dict.fromkeys(
     origin.strip() for origin in settings.cors_origins.split(",") if origin.strip()
