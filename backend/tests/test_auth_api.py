@@ -4,12 +4,13 @@ from uuid import uuid4
 import pytest
 from httpx import ASGITransport, AsyncClient
 from jose import jwt
+from sqlalchemy.exc import ProgrammingError
 from sqlalchemy.ext.asyncio import async_sessionmaker, create_async_engine
 from sqlalchemy.pool import StaticPool
 
 from app.config import get_settings
 from app.database import Base, get_db
-from app.main import app
+from app.main import api_app, app
 from app.google_auth import GoogleIdentityClaims
 
 
@@ -29,10 +30,13 @@ async def client(monkeypatch):
         async with session_factory() as session:
             yield session
 
-    app.dependency_overrides[get_db] = override_get_db
-    async with AsyncClient(transport=ASGITransport(app=app), base_url="http://test") as test_client:
+    api_app.dependency_overrides[get_db] = override_get_db
+    async with AsyncClient(
+        transport=ASGITransport(app=app, raise_app_exceptions=False),
+        base_url="http://test",
+    ) as test_client:
         yield test_client
-    app.dependency_overrides.clear()
+    api_app.dependency_overrides.clear()
     await engine.dispose()
 
 
@@ -75,6 +79,7 @@ async def test_registration_rejects_invalid_email_and_short_password(client):
 async def test_login_jwt_and_protected_endpoint(client):
     email = f"{uuid4().hex}@example.com"
     password = "valid-test-password"
+    origin = get_settings().cors_origins.split(",")[0].strip()
     registered = await client.post(
         "/api/v1/auth/register",
         json={"full_name": "Login Test", "email": email, "password": password},
@@ -88,12 +93,16 @@ async def test_login_jwt_and_protected_endpoint(client):
     wrong_password = await client.post(
         "/api/v1/auth/login",
         json={"email": email, "password": "wrong-test-password"},
+        headers={"Origin": origin},
     )
     assert unknown.status_code == 401
     assert wrong_password.status_code == 401
+    assert wrong_password.headers["access-control-allow-origin"] == origin
 
     login = await client.post("/api/v1/auth/login", json={"email": email, "password": password})
     assert login.status_code == 200
+    assert login.json()["token_type"] == "bearer"
+    assert login.cookies.get("refresh_token")
     token = login.json()["access_token"]
     claims = jwt.decode(token, get_settings().jwt_secret, algorithms=["HS256"])
     assert claims["type"] == "access"
@@ -256,28 +265,105 @@ def test_settings_load_root_env_and_normalize_neon_asyncpg_url():
 
 
 @pytest.mark.asyncio
-async def test_database_failure_returns_safe_error():
+async def test_database_failure_returns_safe_error_and_cors_headers(client, caplog):
     async def broken_db():
         raise RuntimeError("internal database failure")
         yield
 
-    app.dependency_overrides[get_db] = broken_db
-    async with AsyncClient(
-        transport=ASGITransport(app=app, raise_app_exceptions=False),
-        base_url="http://test",
-    ) as client:
-        response = await client.post(
-            "/api/v1/auth/register",
-            json={
-                "full_name": "Test",
-                "email": "failure@example.com",
-                "password": "valid-test-password",
-            },
-        )
-    app.dependency_overrides.clear()
+    api_app.dependency_overrides[get_db] = broken_db
+    origin = get_settings().cors_origins.split(",")[0].strip()
+    try:
+        with caplog.at_level("ERROR", logger="app.main"):
+            response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": "failure@example.com", "password": "valid-test-password"},
+                headers={"Origin": origin},
+            )
+    finally:
+        api_app.dependency_overrides.pop(get_db, None)
     assert response.status_code == 500
     assert response.json() == {
         "code": "internal_error",
         "message": "An unexpected error occurred",
     }
     assert "internal database failure" not in response.text
+    assert response.headers["access-control-allow-origin"] == origin
+    event = next(record for record in caplog.records if record.name == "app.main")
+    assert event.event == "api_request_failed"
+    assert event.error_type == "RuntimeError"
+    assert event.error_category == "internal"
+    assert "internal database failure" not in repr(event.__dict__)
+
+
+@pytest.mark.asyncio
+async def test_database_error_log_records_sqlstate_without_sql_or_parameters(client, caplog):
+    class DriverError(Exception):
+        sqlstate = "42703"
+
+    database_error = ProgrammingError(
+        "SELECT users.email_verified",
+        {"email": "sensitive@example.test"},
+        DriverError("users.email_verified is missing"),
+    )
+
+    async def broken_db():
+        raise database_error
+        yield
+
+    api_app.dependency_overrides[get_db] = broken_db
+    try:
+        with caplog.at_level("ERROR", logger="app.main"):
+            response = await client.post(
+                "/api/v1/auth/login",
+                json={"email": "failure@example.com", "password": "valid-test-password"},
+                headers={"Origin": get_settings().cors_origins.split(",")[0].strip()},
+            )
+    finally:
+        api_app.dependency_overrides.pop(get_db, None)
+
+    event = next(record for record in caplog.records if record.name == "app.main")
+    assert response.status_code == 500
+    assert response.json() == {
+        "code": "internal_error",
+        "message": "An unexpected error occurred",
+    }
+    assert event.error_type == "ProgrammingError"
+    assert event.error_category == "database"
+    assert event.sqlstate == "42703"
+    assert "sensitive@example.test" not in repr(event.__dict__)
+    assert "users.email_verified" not in repr(event.__dict__)
+
+
+@pytest.mark.asyncio
+async def test_login_rejects_invalid_payload(client):
+    response = await client.post(
+        "/api/v1/auth/login",
+        json={"email": "not-an-email", "password": "valid-test-password"},
+    )
+    assert response.status_code == 422
+
+
+@pytest.mark.asyncio
+async def test_login_cors_preflight_uses_explicit_origin(client):
+    origin = get_settings().cors_origins.split(",")[0].strip()
+    response = await client.options(
+        "/api/v1/auth/login",
+        headers={
+            "Origin": origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        },
+    )
+    assert response.status_code == 200
+    assert response.headers["access-control-allow-origin"] == origin
+    assert response.headers["access-control-allow-credentials"] == "true"
+    assert "*" not in response.headers["access-control-allow-origin"]
+
+    denied = await client.options(
+        "/api/v1/auth/login",
+        headers={
+            "Origin": "https://unapproved.example",
+            "Access-Control-Request-Method": "POST",
+        },
+    )
+    assert "access-control-allow-origin" not in denied.headers

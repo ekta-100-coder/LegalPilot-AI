@@ -15,9 +15,9 @@ const researchLinks: { to: string; label: string; icon: IconName }[] = [
   { to: '/research-history', label: 'Research History', icon: 'history' },
 ]
 
-const intelligenceLinks: { to: string; label: string; icon: IconName }[] = [
+const intelligenceLinks: { to: string; label: string; icon: IconName; available?: boolean }[] = [
   { to: '/judicial-intelligence', label: 'Judicial Intelligence', icon: 'scales' },
-  { to: '/judgment-understanding', label: 'Judgment Understanding', icon: 'file' },
+  { to: '/judgment-understanding', label: 'Judgment Understanding', icon: 'file', available: true },
   { to: '/legal-evidence', label: 'Legal Evidence', icon: 'sparkles' },
   { to: '/case-comparison', label: 'Case Comparison', icon: 'file' },
 ]
@@ -105,9 +105,9 @@ export default function Layout() {
           </div>
           <div className="nav-section">
             <div className="nav-section-title">Legal Intelligence</div>
-            {intelligenceLinks.map(({ to, label, icon }) => (
+            {intelligenceLinks.map(({ to, label, icon, available }) => (
               <NavLink key={to} to={to} title={label} aria-label={label} onClick={() => setSidebarOpen(false)} className={({ isActive }) => `nav-link${isActive ? ' active' : ''}`}>
-                <Icon name={icon} size={17} /><span>{label}</span><span className="nav-soon">Soon</span>
+                <Icon name={icon} size={17} /><span>{label}</span>{!available && <span className="nav-soon">Soon</span>}
               </NavLink>
             ))}
           </div>

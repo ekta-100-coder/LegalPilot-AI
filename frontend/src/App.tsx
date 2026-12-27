@@ -9,6 +9,7 @@ import DocumentsPage from './pages/DocumentsPage'
 import ProfilePage from './pages/ProfilePage'
 import PlaceholderPage from './pages/PlaceholderPage'
 import ActivityPage from './pages/ActivityPage'
+import JudgmentUnderstandingPage from './pages/JudgmentUnderstandingPage'
 import ForgotPasswordPage from './pages/ForgotPasswordPage'
 import ResetPasswordPage from './pages/ResetPasswordPage'
 import VerifyEmailPage from './pages/VerifyEmailPage'
@@ -26,7 +27,6 @@ const placeholders = [
   ['saved-research', 'Saved Research'],
   ['research-history', 'Research History'],
   ['judicial-intelligence', 'Judicial Intelligence'],
-  ['judgment-understanding', 'Judgment Understanding'],
   ['legal-evidence', 'Legal Evidence Retrieval'],
   ['case-comparison', 'Case Comparison'],
   ['research-assistant', 'Research Assistant'],
@@ -49,6 +49,7 @@ function AppRoutes() {
         <Route path="/documents" element={<DocumentsPage />} />
         <Route path="/activity" element={<ActivityPage />} />
         <Route path="/profile" element={<ProfilePage />} />
+        <Route path="/judgment-understanding" element={<JudgmentUnderstandingPage />} />
         {placeholders.map(([slug, name]) => (
           <Route key={slug} path={`/${slug}`} element={<PlaceholderPage name={name} />} />
         ))}

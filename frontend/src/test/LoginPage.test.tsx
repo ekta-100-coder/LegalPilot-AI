@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { act, cleanup, fireEvent, render, screen } from '@testing-library/react'
 import { MemoryRouter, Route, Routes } from 'react-router-dom'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import LoginPage from '../pages/LoginPage'
@@ -47,19 +47,18 @@ describe('LoginPage', () => {
     expect(login).toHaveBeenCalledWith('lawyer@example.test', 'valid-password')
   })
 
-  it('shows a user-safe message when authentication fails', async () => {
-    login.mockRejectedValue({
-      isAxiosError: true,
-      response: { status: 401, data: { detail: 'database connection detail' } },
-    })
+  it('shows a loading state while authentication is pending', async () => {
+    let resolveLogin!: () => void
+    login.mockReturnValue(new Promise<void>((resolve) => { resolveLogin = resolve }))
     renderLogin()
 
     fireEvent.change(screen.getByLabelText('Email address'), { target: { value: 'lawyer@example.test' } })
-    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'incorrect-password' } })
+    fireEvent.change(screen.getByLabelText(/^Password/), { target: { value: 'valid-password' } })
     fireEvent.click(screen.getByRole('button', { name: 'Sign in' }))
 
-    await waitFor(() => expect(screen.getByRole('alert')).toHaveTextContent(/couldn’t sign you in/i))
-    expect(screen.queryByText(/database connection detail/)).not.toBeInTheDocument()
+    expect(screen.getByRole('button', { name: 'Signing in…' })).toBeDisabled()
+    await act(async () => { resolveLogin() })
+    expect(await screen.findByRole('heading', { name: 'Workspace' })).toBeInTheDocument()
   })
 
   it('clearly marks Google sign-in unavailable when the backend has no OAuth client configured', () => {

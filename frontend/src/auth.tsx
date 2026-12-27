@@ -1,6 +1,7 @@
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { useQueryClient } from '@tanstack/react-query'
 import { api, setAccessToken } from './api'
+import { readAccessToken } from './authResponse'
 
 export type User = { id: string; email: string; full_name: string; role: string; created_at?: string; email_verified?: boolean }
 export type AuthCapabilities = {
@@ -51,8 +52,8 @@ export function AuthProvider({ children }: { children: ReactNode }) {
         .then((response) => response.data)
         .catch(() => unavailableCapabilities)
       try {
-        const token = await api.post<{ access_token: string }>('/auth/refresh')
-        setAccessToken(token.data.access_token)
+        const token = await api.post<unknown>('/auth/refresh')
+        setAccessToken(readAccessToken(token.data))
         const profile = await api.get<User>('/auth/me')
         if (active) setUser(profile.data)
       } catch {
@@ -88,13 +89,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }
 
   async function login(email: string, password: string) {
-    const response = await api.post<{ access_token: string }>('/auth/login', { email, password })
-    await setAuthenticatedUser(response.data.access_token)
+    const response = await api.post<unknown>('/auth/login', { email, password })
+    await setAuthenticatedUser(readAccessToken(response.data))
   }
 
   async function loginWithGoogle(credential: string) {
-    const response = await api.post<{ access_token: string }>('/auth/google', { credential })
-    await setAuthenticatedUser(response.data.access_token)
+    const response = await api.post<unknown>('/auth/google', { credential })
+    await setAuthenticatedUser(readAccessToken(response.data))
   }
 
   async function register(fullName: string, email: string, password: string) {

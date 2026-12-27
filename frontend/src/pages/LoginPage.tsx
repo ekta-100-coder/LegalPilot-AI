@@ -1,7 +1,7 @@
 import { useState, type FormEvent } from 'react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
-import axios from 'axios'
 import { useAuth } from '../auth'
+import { presentLoginError } from '../authError'
 import AuthFrame from '../components/AuthFrame'
 import Icon from '../components/Icons'
 import GoogleSignInButton from '../components/GoogleSignInButton'
@@ -32,14 +32,9 @@ export default function LoginPage() {
       await login(email.trim(), password)
       navigate(state?.from?.pathname || '/dashboard', { replace: true })
     } catch (requestError) {
-      if (axios.isAxiosError(requestError) && !requestError.response) {
-        setError('We couldn’t connect to LegalPilot. Check your connection and try again.')
-      } else if (axios.isAxiosError(requestError) && requestError.response?.status === 403 && requestError.response.data?.detail === 'Email verification required') {
-        setError('Verify your email address before signing in.')
-        setNeedsVerification(true)
-      } else {
-        setError('We couldn’t sign you in with those details. Check your email and password.')
-      }
+      const failure = presentLoginError(requestError)
+      setError(failure.message)
+      setNeedsVerification(failure.requiresVerification)
     } finally {
       setSubmitting(false)
     }

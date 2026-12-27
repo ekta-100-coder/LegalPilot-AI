@@ -4,8 +4,8 @@ from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 from app.config import get_settings
 from app.database import get_db
-from app.models import Document, DocumentProcessingRecord, DocumentStatus, User
-from app.pdf_service import extract_pdf_text
+from app.models import Document, DocumentParagraph, DocumentProcessingRecord, DocumentStatus, User
+from app.pdf_service import extract_pdf_paragraphs, extract_pdf_text
 from app.schemas import DocumentResponse
 from app.security import get_current_user
 from app.storage import LocalStorage
@@ -59,10 +59,22 @@ async def upload_document(
     await db.flush()
     try:
         text, page_count = extract_pdf_text(content)
+        paragraphs = extract_pdf_paragraphs(content)
         document.status = DocumentStatus.completed
         document.extracted_text = text
         record.status = DocumentStatus.completed
         record.extracted_page_count = page_count
+        db.add_all(
+            [
+                DocumentParagraph(
+                    document_id=document.id,
+                    paragraph_number=paragraph.paragraph_number,
+                    page_number=paragraph.page_number,
+                    text=paragraph.text,
+                )
+                for paragraph in paragraphs
+            ]
+        )
     except Exception as exc:
         document.status = DocumentStatus.failed
         record.status = DocumentStatus.failed

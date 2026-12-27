@@ -2,6 +2,12 @@
 
 - Live PostgreSQL, Alembic, Gemini, and pgvector validation requires a running database and real credentials.
 - Scanned PDFs are not OCR-enabled.
-- Malware scanning, cloud storage, backups, rate limiting, email verification, password recovery, and refresh-token rotation are not implemented.
+- Document uploads use local filesystem storage; malware scanning, cloud storage, and backups are not implemented.
+- Authentication rate limiting is process-local and is not shared across multiple backend workers.
+- Email verification and password reset require SMTP configuration.
+- Google sign-in requires a configured Google client ID.
 - The frontend profile page is read-only; backend profile updates exist.
-- Refresh cookies require CSRF controls if cross-site browser flows are enabled in production.
+- Refresh cookies use `SameSite=Lax`; cross-site browser deployments need an explicit CSRF strategy.
+- Judgment Understanding now supports authenticated PDF analysis, source paragraph/page references, persisted results, and backend-controlled Gemini paragraph retrieval. Apply Alembic migrations through `20261219_0003` before using the feature; previously uploaded PDFs need to be uploaded again to create paragraph references.
+- Live Gemini analysis has not been validated with configured credentials. Scanned PDFs are not OCR-enabled, and AI findings still require human review against the original document.
+- Judicial intelligence, legal evidence retrieval, case comparison, human passage verification workflows, evaluation datasets, execution monitoring, and research-draft generation are not implemented.
