@@ -413,6 +413,37 @@ a { color: inherit; }
 .source-paragraph-card > div { display: flex; justify-content: space-between; flex-wrap: wrap; gap: 8px; padding-bottom: 11px; border-bottom: 1px solid #edf0f3; color: #788599; font-size: 11px; }
 .source-paragraph-card > div strong { color: #48576c; font-weight: 650; }
 .source-paragraph-card > p { margin: 14px 0; color: #43536a; font-size: 13px; line-height: 1.8; overflow-wrap: anywhere; }
+.comparison-controls, .comparison-history { margin-top: 14px; padding: 18px; }
+.comparison-selects { display: grid; grid-template-columns: 1fr 1fr; gap: 8px 14px; }
+.comparison-selects select { width: 100%; min-height: 38px; padding: 0 10px; border: 1px solid #dfe5ec; border-radius: 6px; background: white; color: #344258; font-size: 12px; }
+.comparison-action { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; }
+.comparison-action > span { color: #667489; font-size: 11px; overflow-wrap: anywhere; }
+.comparison-action b, .comparison-result-heading h2 span, .comparison-history li strong span { color: #8994a4; font-weight: 450; }
+.comparison-result { display: grid; gap: 12px; margin-top: 20px; }
+.comparison-result-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 14px; }
+.comparison-result-heading h2 { margin: 4px 0 0; color: #34445b; font-size: 17px; font-weight: 660; overflow-wrap: anywhere; }
+.comparison-result-heading > span { color: #8994a4; font-size: 10px; }
+.comparison-findings { display: grid; gap: 9px; }
+.comparison-findings > h3 { display: flex; align-items: center; gap: 8px; margin: 5px 2px 0; color: #48576c; font-size: 13px; }
+.comparison-findings > h3 span { color: #8994a4; font-size: 10px; font-weight: 500; }
+.comparison-finding { padding: 14px 16px; }
+.comparison-finding-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.comparison-finding-heading > span { color: #456d95; font-size: 10px; font-weight: 650; text-transform: capitalize; }
+.comparison-finding-heading small { color: #8994a4; font-size: 10px; }
+.comparison-finding > p { margin: 10px 0; color: #43536a; font-size: 12px; line-height: 1.7; }
+.comparison-citations { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.comparison-citations > div { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.comparison-citations strong { width: 100%; color: #788599; font-size: 10px; overflow-wrap: anywhere; }
+.comparison-citations a { color: #456d95; font-size: 10px; text-underline-offset: 2px; }
+.comparison-findings-empty, .comparison-source-note, .comparison-history-empty { margin: 0; color: #8994a4; font-size: 11px; }
+.comparison-source-note { text-align: right; }
+.comparison-history > div:first-child { margin-bottom: 12px; }
+.comparison-history h2 { margin: 4px 0 0; color: #34445b; font-size: 15px; }
+.comparison-history ul { display: grid; gap: 7px; margin: 0; padding: 0; list-style: none; }
+.comparison-history li { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px; border: 1px solid #e8edf2; border-radius: 6px; }
+.comparison-history li > div { display: grid; gap: 4px; min-width: 0; }
+.comparison-history li strong { color: #48576c; font-size: 11px; overflow-wrap: anywhere; }
+.comparison-history li small { color: #8994a4; font-size: 10px; }
 
 @media (max-width: 850px) {
   .judgment-summary-grid { grid-template-columns: 1fr; }
@@ -422,6 +453,9 @@ a { color: inherit; }
 @media (max-width: 600px) {
   .evidence-results-heading, .evidence-result-heading, .evidence-result-footer, .evidence-search-footer { align-items: flex-start; flex-direction: column; }
   .evidence-result-footer .button { width: 100%; }
+  .comparison-selects, .comparison-citations { grid-template-columns: 1fr; }
+  .comparison-action, .comparison-result-heading { align-items: flex-start; flex-direction: column; }
+  .comparison-action .button { width: 100%; }
 }
 .signout-card p { margin-bottom: 0; }
 .signout-card .button { min-height: 32px; padding: 0 9px; font-size: 10px; }

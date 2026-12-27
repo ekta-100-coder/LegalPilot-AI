@@ -1,14 +1,16 @@
 # Module Overview
 
-The ten future modules have dedicated placeholder routes and planned status labels:
+Module status:
 
-1. Judicial Intelligence
-2. AI Judgment Understanding
-3. Paragraph-Level Legal Evidence Retrieval
-4. Case Comparison
-5. AI Legal Research Assistant
-6. Research Workspace
-7. Multi-Perspective Legal Reasoning and Case Scenario Analysis
-8. Interactive Mock Hearing
-9. Persuasive Advocacy and Narrative Framing Assistant
-10. AI Research Questionnaire and Survey Automation
+1. Judicial Intelligence — planned
+2. AI Judgment Understanding — implemented
+3. Paragraph-Level Legal Evidence Retrieval — implemented
+4. Case Comparison — implemented
+5. AI Legal Research Assistant — planned
+6. Research Workspace — planned
+7. Multi-Perspective Legal Reasoning and Case Scenario Analysis — planned
+8. Interactive Mock Hearing — planned
+9. Persuasive Advocacy and Narrative Framing Assistant — planned
+10. AI Research Questionnaire and Survey Automation — planned
+
+Implemented analysis features require processed text-based PDFs, configured Gemini access, and the current Alembic migrations. AI results are research aids and require verification against their source documents.

@@ -1,7 +1,7 @@
 import uuid
 from datetime import datetime
 from typing import Literal
-from pydantic import BaseModel, EmailStr, Field, field_validator
+from pydantic import BaseModel, EmailStr, Field, field_validator, model_validator
 
 
 class ErrorResponse(BaseModel):
@@ -188,3 +188,59 @@ class ResearchCollectionResponse(BaseModel):
     name: str
     created_at: datetime
     passages: list[SavedPassageResponse]
+
+
+class CaseComparisonRequest(BaseModel):
+    document_ids: list[uuid.UUID] = Field(min_length=2, max_length=2)
+
+    @field_validator("document_ids")
+    @classmethod
+    def require_distinct_documents(cls, value: list[uuid.UUID]) -> list[uuid.UUID]:
+        if value[0] == value[1]:
+            raise ValueError("Choose two different judgments")
+        return value
+
+
+class CaseComparisonFinding(BaseModel):
+    area: Literal[
+        "facts",
+        "legal_issues",
+        "arguments",
+        "court_reasoning",
+        "outcomes",
+        "legal_principles",
+    ]
+    observation: str = Field(min_length=1, max_length=1800)
+    case_a_paragraphs: list[int] = Field(min_length=1, max_length=8)
+    case_b_paragraphs: list[int] = Field(min_length=1, max_length=8)
+    confidence: Literal["high", "medium", "low"]
+
+
+class CaseComparisonAnalysis(BaseModel):
+    similarities: list[CaseComparisonFinding] = Field(max_length=20)
+    differences: list[CaseComparisonFinding] = Field(max_length=20)
+
+    @model_validator(mode="after")
+    def require_a_comparison_finding(self) -> "CaseComparisonAnalysis":
+        if not self.similarities and not self.differences:
+            raise ValueError("At least one comparison finding is required")
+        return self
+
+
+class CaseComparisonDocument(BaseModel):
+    id: uuid.UUID
+    title: str
+
+
+class CaseComparisonSummary(BaseModel):
+    id: uuid.UUID
+    case_a: CaseComparisonDocument
+    case_b: CaseComparisonDocument
+    created_at: datetime
+    similarity_count: int
+    difference_count: int
+
+
+class CaseComparisonResponse(CaseComparisonSummary):
+    model_name: str
+    result: CaseComparisonAnalysis
